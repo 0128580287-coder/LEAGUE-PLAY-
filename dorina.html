@@ -42,7 +42,7 @@ td.tn{text-align:right;display:flex;align-items:center;gap:8px;font-weight:700}
 .aw{text-align:center}.aw .ic{font-size:38px}
 .hide{display:none}
 </style>
-</head>
+<link rel="manifest" href="dorina.webmanifest"><meta name="theme-color" content="#0a0a0a"><link rel="apple-touch-icon" href="dorina-192.png"><style>@media(display-mode:standalone){.lpb{display:none!important}}#ib{display:none;position:fixed;bottom:14px;right:14px;z-index:99;background:linear-gradient(135deg,#d4af37,#f6e27a);color:#111;border:0;border-radius:20px;padding:9px 16px;font:900 14px Cairo,sans-serif}</style><style>.ai{background:#000;color:#f3ead0;border:1px solid #3a3210;border-radius:8px;padding:6px;font:14px Cairo,sans-serif;max-width:100%}.ai.n{width:52px;text-align:center}.ab{background:linear-gradient(135deg,#d4af37,#f6e27a);color:#111;border:0;border-radius:10px;padding:9px 14px;font:900 14px Cairo,sans-serif;margin:4px;cursor:pointer}</style></head>
 <body>
 <header><h1>دورينا</h1><p>دوري القمة ⚽</p></header>
 <nav id="nav"></nav>
@@ -75,10 +75,21 @@ sc:()=>`<h2>الهدافون</h2><div class="card">${SCORERS.length?SCORERS.slic
 aw:()=>`<h2>الجوائز</h2><div class="grid">${AWARDS.map(a=>`<div class="card aw"><div class="ic">${a.i}</div><h3 style="color:var(--g2);margin:6px 0">${a.n}</h3><div style="color:var(--m)">${a.w||"تعلن لاحقاً"}</div></div>`).join("")}</div>`,
 teams:()=>`<h2>الفرق واللاعبون</h2><div class="grid">${Object.keys(TEAMS).map(k=>`<div class="card tc">${logo(k,"big")}<h3>${TEAMS[k].n}</h3>${TEAMS[k].p.map(p=>`<div class="pl"><span>${p[0]} <span class="pos">${p[1]||""}</span></span><span>${p[2]=="c"?'<span class="b cap">القائد</span>':p[2]=="r"?'<span class="b sub">احتياطي</span>':p[2]=="?"?'<span class="b sub">غير معروف</span>':""}${p[3]=="tr"?' <span class="b tr">تم الانتقال</span>':p[3]=="tp"?' <span class="b tp">قيد الانتقال</span>':""}</span></div>`).join("")}</div>`).join("")}</div>`
 };
+const f0=R.fix;let AD=false;const svd=()=>{try{localStorage.ddraft=JSON.stringify(MATCHES)}catch(e){}};
+function ch(i,k,v){MATCHES[i][k]=v;svd()}
+function fixAdmin(){const o=k=>Object.keys(TEAMS).map(x=>`<option value="${x}"${x==k?" selected":""}>${TEAMS[x].n}</option>`).join("");
+return`<h2>جدول المباريات <small style="color:#d4af37">(وضع الأدمن)</small></h2>`+MATCHES.map((m,i)=>`<div class="card"><div class="mt" style="flex-wrap:wrap;gap:6px"><input class="ai" style="width:92px" value="${m.r}" onchange="ch(${i},'r',this.value)"><select class="ai" onchange="ch(${i},'h',this.value)">${o(m.h)}</select><input class="ai n" type="number" value="${m.hs==null?"":m.hs}" onchange="ch(${i},'hs',this.value===''?null:+this.value)"><b>-</b><input class="ai n" type="number" value="${m.as==null?"":m.as}" onchange="ch(${i},'as',this.value===''?null:+this.value)"><select class="ai" onchange="ch(${i},'a',this.value)">${o(m.a)}</select><input class="ai" style="width:120px" placeholder="الموعد" value="${m.date}" onchange="ch(${i},'date',this.value)"><button class="ai" onclick="MATCHES.splice(${i},1);svd();go('fix')">🗑</button></div></div>`).join("")+`<button class="ab" onclick="MATCHES.push({h:'k',a:'t',r:'جولة جديدة',hs:null,as:null,date:'يحدد لاحقاً'});svd();go('fix')">+ مباراة</button><button class="ab" onclick="exp()">⬇ حفظ الملف</button><button class="ab" onclick="exp(1)">📋 نسخ</button><p class="sm">اضغط «حفظ الملف» وارفعه على GitHub باسم dorina-data.json ليظهر للجميع. لإغلاق وضع الأدمن اضغط على عنوان «دورينا» 5 مرات.</p>`}
+R.fix=()=>AD?fixAdmin():f0();
+function exp(c){const j=JSON.stringify({matches:MATCHES,news:NEWS,scorers:SCORERS,awards:AWARDS},null,1);if(c){try{navigator.clipboard.writeText(j)}catch(e){}return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([j],{type:"application/json"}));a.download="dorina-data.json";a.click()}
+function applyData(x){if(x.matches)MATCHES.splice(0,MATCHES.length,...x.matches);if(x.news)NEWS.splice(0,NEWS.length,...x.news);if(x.scorers)SCORERS.splice(0,SCORERS.length,...x.scorers);if(x.awards)AWARDS.splice(0,AWARDS.length,...x.awards)}
+let tc=0,tt;document.querySelector("header h1").onclick=()=>{tc++;clearTimeout(tt);tt=setTimeout(()=>tc=0,1500);if(tc>=5){tc=0;AD=!AD;if(AD)try{const x=JSON.parse(localStorage.ddraft||"null");if(x)MATCHES.splice(0,MATCHES.length,...x)}catch(e){}go("fix")}};
+(async()=>{let x=null;try{const r=await fetch("dorina-data.json?"+Date.now());if(r.ok){x=await r.json();try{localStorage.dcache=JSON.stringify(x)}catch(e){}}}catch(e){}
+if(!x)try{x=JSON.parse(localStorage.dcache||"null")}catch(e){}
+if(x&&!AD){applyData(x);const h=location.hash.slice(1);go(R[h]?h:"news")}})();
 function go(t){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));document.getElementById("v").innerHTML=R[t]();try{location.hash=t}catch(e){}}
 document.getElementById("nav").innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("");
 document.getElementById("nav").onclick=e=>{if(e.target.dataset.t)go(e.target.dataset.t)};
 go(R[location.hash.slice(1)]?location.hash.slice(1):"news");
 </script>
-<a href="index.html" style="position:fixed;bottom:14px;left:14px;z-index:99;background:#01875f;color:#fff;padding:9px 14px;border-radius:20px;font:700 13px Cairo,sans-serif;text-decoration:none;opacity:.92">⬅ League Play</a></body>
+<a class="lpb" href="index.html" style="position:fixed;bottom:14px;left:14px;z-index:99;background:#01875f;color:#fff;padding:9px 14px;border-radius:20px;font:700 13px Cairo,sans-serif;text-decoration:none;opacity:.92">⬅ League Play</a><button id="ib">⬇ تثبيت دورينا</button><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});var dp;addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;ib.style.display="block"});ib.onclick=function(){dp.prompt();dp.userChoice.then(function(){ib.style.display="none"})};addEventListener("appinstalled",function(){ib.style.display="none"})</script></body>
 </html>
